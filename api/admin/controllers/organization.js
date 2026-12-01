@@ -202,4 +202,28 @@ module.exports = wrapHandlers({
     });
     return res.json(serialize(activatedOrg));
   },
+
+  async destroy(req, res) {
+    const {
+      params: { id },
+    } = req;
+
+    const org = await fetchModelById(id, Organization);
+    if (!org) return res.notFound();
+
+    try {
+      await OrganizationService.destroy(org, req.user);
+      EventCreator.audit(
+        Event.labels.ADMIN_ACTION,
+        req.user,
+        `Organization ${id} Destroyed`,
+        {
+          org,
+        },
+      );
+      return res.json({});
+    } catch (error) {
+      return res.unprocessableEntity(error);
+    }
+  },
 });
