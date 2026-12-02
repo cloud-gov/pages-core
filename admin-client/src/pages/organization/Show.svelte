@@ -1,6 +1,8 @@
 <script>
-  import { router } from '../../stores';
+  import page from '../../lib/page';
+  import { notification, router } from '../../stores';
   import {
+  destroyOrganization,
     fetchOrganization, fetchSites, fetchUsers,
   } from '../../lib/api';
   import { formatDateTime } from '../../helpers/formatter';
@@ -19,6 +21,23 @@
   $: orgPromise = fetchOrganization(id);
   $: sitesPromise = fetchSites({ organization: id });
   $: usersPromise = fetchUsers({ organization: id });
+
+  async function destroy() {
+    if (!window.confirm('Are you sure you want to delete this organization?')) {
+      return null;
+    }
+
+    try {
+      await destroyOrganization(id);
+      page('/organizations');
+      return notification.setSuccess(
+        `Organization ${id} deleted successfully!`,
+      );
+    } catch (error) {
+      console.log('Unable to delete organization', error);
+      return notification.setError('Error. Unable to delete organization.');
+    }
+  }
 </script>
 
 <GridContainer>
@@ -48,7 +67,19 @@
       <div class="tablet:grid-col-auto padding-bottom-1">
         <LabeledItem label="created at" value={formatDateTime(org.createdAt)} />
         <LabeledItem label="updated at" value={formatDateTime(org.updatedAt)} />
-        <a class="usa-button float-right" href="/organizations/{org.id}/edit">Edit</a>
+        <div class="clearfix padding-bottom-1">
+          <a class="usa-button float-right" href="/organizations/{org.id}/edit">Edit</a>
+        </div>
+        <Await on={sitesPromise} let:response={orgSites}>
+          {#if orgSites.data.length === 0}
+            <button
+              class="usa-button usa-button--secondary float-right"
+              disabled={false}
+              on:click={destroy}>
+              Delete
+            </button>
+          {/if}
+        </Await>
       </div>
     </div>
 

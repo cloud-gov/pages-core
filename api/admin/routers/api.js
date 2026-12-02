@@ -64,6 +64,7 @@ apiRouter.post(
   AdminControllers.Organization.deactivate,
 );
 apiRouter.post('/organizations/:id/activate', AdminControllers.Organization.activate);
+apiRouter.delete('/organizations/:id/destroy', AdminControllers.Organization.destroy);
 apiRouter.delete(
   '/organization/:org_id/user/:user_id',
   authorize(['pages.admin']),

@@ -247,6 +247,35 @@ module.exports = {
   },
 
   /**
+   * @param {import('sequelize').Model & OrgType} organization The organization
+   * @returns {Promise<OrgType>}
+   * @param {UserType} currentUser
+   */
+  async destroy(organization, currentUser) {
+    return organization.sequelize.transaction(async (transaction) => {
+      await OrganizationRole.destroy({
+        where: {
+          organizationId: organization.id,
+        },
+        transaction,
+      });
+
+      await organization.update(
+        {
+          deletedBy: currentUser.id,
+        },
+        {
+          transaction,
+        },
+      );
+
+      await organization.destroy({
+        transaction,
+      });
+    });
+  },
+
+  /**
    * @param {import('sequelize').Model} organization The organization
    * @returns {Promise<OrgType>}
    */

@@ -13,4 +13,5 @@ module.exports = {
     OrganizationService.activateOrganization.bind(OrganizationService),
   getOrganizationUsers:
     OrganizationService.getOrganizationUsers.bind(OrganizationService),
+  destroy: OrganizationService.destroy.bind(OrganizationService),
 };
