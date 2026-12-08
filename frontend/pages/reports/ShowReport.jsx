@@ -7,6 +7,7 @@ import A11yScanIndex from './components/A11yScanIndexLayout';
 import Zap from './components/Zap';
 import ReportLoading from './components/Loading';
 import ReportNotFound from './components/ReportNotFound';
+import BrokenLinks from './components/BrokenLinks';
 
 export default function Report() {
   const { id } = useParams();
@@ -41,6 +42,15 @@ export default function Report() {
           sbtType={data.type}
         />
       );
+
+    case 'broken-links':
+      return (
+        <BrokenLinks
+          siteId={siteId}
+          buildId={buildId}
+          report={report}
+        />
+      )
     default:
       return <ReportNotFound />;
   }

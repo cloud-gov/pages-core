@@ -782,6 +782,75 @@ async function createData() {
     type: 'a11y',
   });
 
+  const taskType3 = await BuildTaskType.create({
+    name: 'Broken Link Scan',
+    description: `
+      This scan checks for broken links using Linkinator as the scanning engine 
+      and results are transformed by a pages-specific normalization layer to distinguish 
+      broken destinations from unconfirmed links that are not reliably verified.
+    `,
+    metadata: {
+      appName: 'pages-broken-links-task-dev',
+    },
+    runner: 'cf_task',
+    startsWhen: 'build',
+    url: 'https://docs.cloud.gov/pages/security-compliance/broken-links-reports',
+  });
+
+  // task "hook"
+  const sbtNodeType3 = await SiteBuildTask.create({
+    siteId: nodeSite.id,
+    buildTaskTypeId: taskType3.id,
+    branch: 'test',
+    metadata: {
+      runDay: 1, // should be a day of the month
+    },
+  });
+
+  await BuildTask.create({
+    buildId: nodeSiteBuilds[0].id,
+    buildTaskTypeId: taskType3.id,
+    siteBuildTaskId: sbtNodeType3.id,
+    name: 'type',
+    status: 'created',
+    artifact: null,
+    count: null,
+  });
+  await BuildTask.create({
+    buildId: nodeSiteBuilds[2].id,
+    buildTaskTypeId: taskType3.id,
+    siteBuildTaskId: sbtNodeType3.id,
+    name: 'type',
+    status: 'processing',
+    artifact: null,
+    message: 'Scan in progress',
+    count: null,
+  });
+  await BuildTask.create({
+    buildId: nodeSiteBuilds[4].id,
+    buildTaskTypeId: taskType3.id,
+    siteBuildTaskId: sbtNodeType3.id,
+    name: 'type',
+    status: 'cancelled',
+    artifact: null,
+    message: 'Scan cancelled',
+    count: null,
+  });
+  const btBrokenLinks1 = await BuildTask.create({
+    buildId: nodeSiteBuilds[5].id,
+    buildTaskTypeId: taskType3.id,
+    siteBuildTaskId: sbtNodeType3.id,
+    name: 'type',
+    status: 'success',
+    artifact: null,
+    message: 'Scan successfully completed. See artifact for details.',
+    count: 0,
+  })
+  localSiteBuildTasks.push({
+    id: btBrokenLinks1.id,
+    type: 'broken-links',
+  })
+
   // write localSiteBuildTasks.json file for viewing out reports
   await writeFile(localSiteBuildTasksFile, JSON.stringify(localSiteBuildTasks), 'utf-8');
 

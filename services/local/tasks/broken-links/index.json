@@ -1,0 +1,104 @@
+{
+  "scan": {
+    "host": "http://host.docker.internal:4173",
+    "startedAt": "2026-12-04T21:45:00.733Z",
+    "completedAt": "2026-12-04T21:45:10.829Z",
+    "durationMs": 10096,
+    "configuration": {
+      "concurrency": 1,
+      "timeoutMs": 5000
+    },
+    "results": {
+      "totalLinkOccurrences": 16,
+      "totalBrokenDestinations": 5,
+      "totalBrokenOccurrences": 6,
+      "totalUnverifiedDestinations": 1,
+      "totalUnverifiedOccurrences": 1
+    },
+    "completed": true
+  },
+  "linkCheckSummary": {
+    "totalBrokenDestinations": 5,
+    "totalBrokenOccurrences": 6,
+    "totalUnverifiedDestinations": 1,
+    "totalUnverifiedOccurrences": 1
+  },
+  "brokenLinks": [
+    {
+      "url": "http://host.docker.internal:4173/missing.html",
+      "status": 404,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "Broken internal link"
+        }
+      ]
+    },
+    {
+      "url": "http://host.docker.internal:4173/documents/missing.pdf",
+      "status": 404,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "Missing PDF"
+        }
+      ]
+    },
+    {
+      "url": "http://host.docker.internal:4173/images/missing.jpg",
+      "status": 404,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": null
+        }
+      ]
+    },
+    {
+      "url": "http://host.docker.internal:4174/missing.html",
+      "status": 404,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "Broken external link"
+        }
+      ]
+    },
+    {
+      "url": "http://host.docker.internal:4173/shared-missing.html",
+      "status": 404,
+      "occurrenceCount": 2,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/page-a.html",
+          "displayText": "First reference to shared broken link"
+        },
+        {
+          "sourceUrl": "http://host.docker.internal:4173/page-b.html",
+          "displayText": "Second reference to shared broken link"
+        }
+      ]
+    }
+  ],
+  "unverifiedLinks": [
+    {
+      "url": "http://host.docker.internal:4174/slow.html",
+      "status": 0,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "External link that times out"
+        }
+      ],
+      "reason": {
+        "type": "TIMEOUT",
+        "message": "The operation was aborted due to timeout"
+      }
+    }
+  ]
+}

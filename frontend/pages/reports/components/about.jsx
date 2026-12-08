@@ -10,7 +10,14 @@ export default function About({ scanType, siteId, children }) {
         <span className="font-serif-xl">About this report</span>
       </h2>
       <div className="font-body-md line-height-body-5">
-        {scanType === 'zap' ? <ZapAbout /> : <A11yAbout />}
+
+        {scanType === 'zap' && <ZapAbout />}
+        {scanType === 'a11y' && (
+          <A11yAbout />
+        )}
+        {scanType === 'broken-links' && (
+          <BrokenLinksAbout />
+        )}
         <h3 id="about-suppressed">Suppressed results</h3>
         <p>
           Pages may automatically suppress certain results which are irrelevant for
@@ -339,6 +346,19 @@ const A11yAbout = () => {
     </>
   );
 };
+
+const BrokenLinksAbout = () => {
+  return (
+    <>
+    <p>
+      This scan checks for broken links using Linkinator as the scanning engine and results are 
+      transformed by a pages-specific normalization layer to distinguish broken destinations 
+      from unconfirmed links that are not reliably verified. For more information, refer to 
+      the documentation.
+    </p>
+  </>
+  );
+}
 
 About.propTypes = {
   scanType: PropTypes.string.isRequired,
