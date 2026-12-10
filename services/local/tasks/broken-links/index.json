@@ -1,27 +1,27 @@
 {
   "scan": {
     "host": "http://host.docker.internal:4173",
-    "startedAt": "2026-12-04T21:45:00.733Z",
-    "completedAt": "2026-12-04T21:45:10.829Z",
-    "durationMs": 10096,
+    "startedAt": "2026-12-10T21:05:05.837Z",
+    "completedAt": "2026-12-10T21:05:35.941Z",
+    "durationMs": 30104,
     "configuration": {
-      "concurrency": 1,
-      "timeoutMs": 5000
+      "concurrency": 4,
+      "timeoutMs": 15000
     },
     "results": {
-      "totalLinkOccurrences": 16,
-      "totalBrokenDestinations": 5,
-      "totalBrokenOccurrences": 6,
-      "totalUnverifiedDestinations": 1,
-      "totalUnverifiedOccurrences": 1
+      "totalLinkOccurrences": 22,
+      "totalBrokenDestinations": 6,
+      "totalBrokenOccurrences": 7,
+      "totalUnverifiedDestinations": 4,
+      "totalUnverifiedOccurrences": 4
     },
     "completed": true
   },
   "linkCheckSummary": {
-    "totalBrokenDestinations": 5,
-    "totalBrokenOccurrences": 6,
-    "totalUnverifiedDestinations": 1,
-    "totalUnverifiedOccurrences": 1
+    "totalBrokenDestinations": 6,
+    "totalBrokenOccurrences": 7,
+    "totalUnverifiedDestinations": 4,
+    "totalUnverifiedOccurrences": 4
   },
   "brokenLinks": [
     {
@@ -58,13 +58,13 @@
       ]
     },
     {
-      "url": "http://host.docker.internal:4174/missing.html",
-      "status": 404,
+      "url": "http://host.docker.internal:4173/gone.html",
+      "status": 410,
       "occurrenceCount": 1,
       "occurrences": [
         {
           "sourceUrl": "http://host.docker.internal:4173/",
-          "displayText": "Broken external link"
+          "displayText": "HTTP 410 Gone"
         }
       ]
     },
@@ -82,9 +82,65 @@
           "displayText": "Second reference to shared broken link"
         }
       ]
+    },
+    {
+      "url": "http://host.docker.internal:4174/missing.html",
+      "status": 404,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "Broken external link"
+        }
+      ]
     }
   ],
   "unverifiedLinks": [
+    {
+      "url": "http://host.docker.internal:4173/forbidden.html",
+      "status": 403,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "HTTP 403 Forbidden"
+        }
+      ],
+      "reason": {
+        "type": "REQUEST_BLOCKED",
+        "message": "The destination rejected or blocked the automated request."
+      }
+    },
+    {
+      "url": "http://host.docker.internal:4173/rate-limited.html",
+      "status": 429,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "HTTP 429 Rate Limited"
+        }
+      ],
+      "reason": {
+        "type": "RATE_LIMITED",
+        "message": "The destination returned HTTP 429."
+      }
+    },
+    {
+      "url": "http://host.docker.internal:4173/server-error.html",
+      "status": 503,
+      "occurrenceCount": 1,
+      "occurrences": [
+        {
+          "sourceUrl": "http://host.docker.internal:4173/",
+          "displayText": "HTTP 503 Unavailable"
+        }
+      ],
+      "reason": {
+        "type": "SERVER_ERROR",
+        "message": "The destination returned HTTP 503."
+      }
+    },
     {
       "url": "http://host.docker.internal:4174/slow.html",
       "status": 0,
