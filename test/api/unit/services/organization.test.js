@@ -659,4 +659,59 @@ describe('OrganizationService', () => {
       expect(org.isActive).to.be.true;
     });
   });
+
+  describe('.destroy', () => {
+    it('unassigns users, logs deleting user, deletes the organization', async () => {
+      const [currentUser, assignedUser, org, userRole] = await Promise.all([
+        userFactory(),
+        userFactory(),
+        orgFactory.create(),
+        Role.findOne({
+          where: {
+            name: 'user',
+          },
+        }),
+      ]);
+
+      await org.addUser(assignedUser, {
+        through: {
+          roleId: userRole.id,
+        },
+      });
+
+      const orgRoleBeforeDelete = await OrganizationRole.findOne({
+        where: {
+          organizationId: org.id,
+          userId: assignedUser.id,
+        },
+      });
+
+      expect(orgRoleBeforeDelete).to.not.be.null;
+
+      await OrganizationService.destroy(org, currentUser);
+
+      // User assignment has been removed.
+      const orgRoleAfterDelete = await OrganizationRole.findOne({
+        where: {
+          organizationId: org.id,
+          userId: assignedUser.id,
+        },
+      });
+
+      expect(orgRoleAfterDelete).to.be.null;
+
+      // A normal paranoid query no longer returns the organization.
+      const organizationAfterDelete = await Organization.findByPk(org.id);
+      expect(organizationAfterDelete).to.be.null;
+
+      // The underlying organization remains with its audit information.
+      const deletedOrganization = await Organization.findByPk(org.id, {
+        paranoid: false,
+      });
+
+      expect(deletedOrganization).to.not.be.null;
+      expect(deletedOrganization.deletedBy).to.eq(currentUser.id);
+      expect(deletedOrganization.deletedAt).to.not.be.null;
+    });
+  });
 });

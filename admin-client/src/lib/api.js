@@ -260,6 +260,10 @@ async function activateOrganization(id) {
   return post(`/organizations/${id}/activate`);
 }
 
+async function destroyOrganization(id) {
+  return destroy(`/organizations/${id}/destroy`);
+}
+
 async function fetchRoles() {
   return get('/roles').catch(() => []);
 }
@@ -405,6 +409,7 @@ export {
   updateOrganization,
   deactivateOrganization,
   activateOrganization,
+  destroyOrganization,
   removeUserOrgRole,
   updateUserOrgRole,
   fetchRoles,

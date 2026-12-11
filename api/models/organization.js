@@ -151,6 +151,10 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         defaultValue: false,
       },
+      deletedBy: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
     },
     {
       paranoid: true,
