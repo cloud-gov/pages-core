@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/{{ webpackAssets['bundle.css'] }}">
+    <link rel="stylesheet" href="/styles/atu-package.css">
+    <title>Authority to Use (ATU) Package{% if data.website and data.website.name %} | {{ data.website.name }}{% endif %}</title>
+  </head>
+  <body class="atu-document">
+    {% include "atu-package/content.njk" %}
+    <script nonce="{{ nonce }}">
+      if (new URLSearchParams(window.location.search).has('print')) {
+        window.addEventListener('load', function () {
+          document.fonts.ready.then(function () {
+            requestAnimationFrame(function () {
+              setTimeout(function () { window.print(); }, 0);
+            });
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

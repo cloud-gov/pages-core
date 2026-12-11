@@ -36,6 +36,7 @@ require('./file-storage-file')(sequelize, DataTypes);
 require('./file-storage-service')(sequelize, DataTypes);
 require('./file-storage-user-action')(sequelize, DataTypes);
 require('./site')(sequelize, DataTypes);
+require('./site-atu-package')(sequelize, DataTypes);
 require('./site-branch-config')(sequelize, DataTypes);
 require('./site-build-task')(sequelize, DataTypes);
 require('./user')(sequelize, DataTypes);
@@ -68,6 +69,7 @@ Object.keys(sequelize.models)
  * @property {ReturnType<typeof import('./file-storage-service')>} FileStorageService
  * @property {ReturnType<typeof import('./file-storage-user-action')>} FileStorageUserAction
  * @property {ReturnType<typeof import('./site')>} Site
+ * @property {ReturnType<typeof import('./site-atu-package')>} SiteAtuPackage
  * @property {ReturnType<typeof import('./site-branch-config')>} SiteBranchConfig
  * @property {ReturnType<typeof import('./site-build-task')>} SiteBuildTask
  * @property {ReturnType<typeof import('./user')>} User
@@ -93,6 +95,7 @@ const {
   FileStorageService,
   FileStorageUserAction,
   Site,
+  SiteAtuPackage,
   SiteBranchConfig,
   SiteBuildTask,
   User,
@@ -119,6 +122,7 @@ module.exports = {
   FileStorageService,
   FileStorageUserAction,
   Site,
+  SiteAtuPackage,
   SiteBranchConfig,
   SiteBuildTask,
   User,

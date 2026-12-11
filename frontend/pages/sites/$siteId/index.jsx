@@ -6,12 +6,41 @@ import { currentSite } from '@selectors/site';
 import { getOrgById } from '@selectors/organization';
 import AlertBanner from '@shared/alertBanner';
 import LoadingIndicator from '@shared/LoadingIndicator';
-import siteRoutes from './siteRoutes';
+import siteRoutes, { SIDEBAR_GROUPS } from './siteRoutes';
 
 import SideNav from './SideNav';
 import PagesHeader from './PagesHeader';
 
-export const SITE_NAVIGATION_CONFIG = siteRoutes.filter((route) => route.showInSidebar);
+export function buildNavigationConfig(routes, groups) {
+  return routes
+    .filter((route) => route.showInSidebar)
+    .reduce((config, route) => {
+      if (!route.sidebarGroup) {
+        return [...config, route];
+      }
+
+      const group = config.find(
+        (entry) => entry.items && entry.title === route.sidebarGroup,
+      );
+
+      if (group) {
+        group.items.push(route);
+        return config;
+      }
+
+      return [
+        ...config,
+        {
+          title: route.sidebarGroup,
+          icon: groups[route.sidebarGroup].icon,
+          path: groups[route.sidebarGroup].path,
+          items: [route],
+        },
+      ];
+    }, []);
+}
+
+export const SITE_NAVIGATION_CONFIG = buildNavigationConfig(siteRoutes, SIDEBAR_GROUPS);
 
 function getPageTitle(location, buildId = null) {
   const matchingRoute = siteRoutes.find((route) =>

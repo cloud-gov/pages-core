@@ -22,6 +22,35 @@ const SideNav = ({ config, siteId }) => (
       {config.map((conf) => {
         // eslint-disable-next-line import/namespace
         const IconComponent = icons[conf.icon];
+
+        if (conf.items) {
+          return (
+            <li className="margin-y-2" key={conf.title}>
+              <Link
+                className="display-flex flex-align-center"
+                to={`/sites/${siteId}/${conf.path}`}
+              >
+                <IconComponent />{' '}
+                <span className="flex-fill margin-left-1 text-no-underline">
+                  {conf.title}
+                </span>
+              </Link>
+              <ul className="usa-sidenav__sublist usa-list--unstyled">
+                {conf.items.map((child) => (
+                  <li className="margin-y-1" key={child.path}>
+                    <Link
+                      className="display-block padding-left-3"
+                      to={`/sites/${siteId}/${child.path}`}
+                    >
+                      {child.sidebarTitle || child.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        }
+
         return (
           <li className="margin-y-2" key={conf.path}>
             <Link
@@ -44,8 +73,15 @@ SideNav.propTypes = {
   config: PropTypes.arrayOf(
     PropTypes.shape({
       title: PropTypes.string.isRequired,
-      path: PropTypes.string.isRequired,
+      path: PropTypes.string,
       icon: PropTypes.string.isRequired,
+      items: PropTypes.arrayOf(
+        PropTypes.shape({
+          title: PropTypes.string.isRequired,
+          sidebarTitle: PropTypes.string,
+          path: PropTypes.string.isRequired,
+        }),
+      ),
     }),
   ).isRequired,
   siteId: PropTypes.number.isRequired,
