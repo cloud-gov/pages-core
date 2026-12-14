@@ -6,9 +6,11 @@ const proxyquire = require('proxyquire');
 describe('webhook validation middleware', () => {
   const secret = 'test-webhook-secret';
   let router;
+  let logRejection;
 
   beforeEach(() => {
     const controller = sinon.stub();
+    logRejection = sinon.stub();
     router = proxyquire('../../../../api/routers/webhook', {
       '../../config': {
         webhook: { secret, gitlabSecret: secret },
@@ -21,6 +23,11 @@ describe('webhook validation middleware', () => {
         site: controller,
         siteDelete: controller,
         siteBuild: controller,
+        '@noCallThru': true,
+      },
+      '../utils/webhookRejections': {
+        WebhookSignatureError: class extends Error {},
+        logRejection,
         '@noCallThru': true,
       },
     });
@@ -41,13 +48,14 @@ describe('webhook validation middleware', () => {
     expect(next.firstCall.args[0]).to.be.instanceOf(Error);
   };
 
-  it('calls next only once with an error for an invalid GitHub signature', () => {
-    expectRejectedOnce(
-      validate('/webhook/github', {
-        body: {},
-        headers: { 'x-hub-signature': 'invalid' },
-      }),
-    );
+  it('rejects invalid signatures without entering error middleware', () => {
+    const { res, next } = validate('/webhook/github', {
+      body: {},
+      headers: { 'x-hub-signature': 'invalid' },
+    });
+    sinon.assert.calledOnce(res.badRequest);
+    sinon.assert.notCalled(next);
+    sinon.assert.calledOnce(logRejection);
   });
 
   it('calls next only once with an error for an invalid GitLab token', () => {
@@ -74,6 +82,33 @@ describe('webhook validation middleware', () => {
     });
     sinon.assert.notCalled(res.badRequest);
     sinon.assert.calledOnceWithExactly(next);
+    sinon.assert.notCalled(logRejection);
+  });
+
+  it('rejects a missing signature without entering error middleware', () => {
+    const { res, next } = validate('/webhook/github', {
+      body: {},
+      headers: {},
+    });
+    sinon.assert.calledOnce(res.badRequest);
+    sinon.assert.notCalled(next);
+    sinon.assert.calledOnce(logRejection);
+  });
+
+  it('forwards unexpected internal failures', () => {
+    const error = new Error('crypto failed');
+    const stub = sinon.stub(crypto, 'createHmac').throws(error);
+    try {
+      const { res, next } = validate('/webhook/github', {
+        body: {},
+        headers: { 'x-hub-signature': 'invalid' },
+      });
+      sinon.assert.notCalled(res.badRequest);
+      sinon.assert.calledOnceWithExactly(next, error);
+      sinon.assert.notCalled(logRejection);
+    } finally {
+      stub.restore();
+    }
   });
 
   it('continues normally for a valid GitLab token', () => {
