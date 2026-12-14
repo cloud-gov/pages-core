@@ -4,7 +4,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "enum": ["a11y", "owasp-zap"]
+      "enum": ["a11y", "owasp-zap", "broken-links"]
     },
     "sbtId": {
       "type": "integer"
