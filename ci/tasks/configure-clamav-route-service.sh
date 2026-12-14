@@ -2,6 +2,8 @@
 
 set -e
 
+: "${PAGES_DOMAIN:?PAGES_DOMAIN is required}"
+
 cf api $CF_API
 cf auth
 
@@ -11,12 +13,6 @@ USER_PROVIDED_SERVICE_NAME=pages-clamav-rest-route-service-$APP_ENV
 PAGES_APP=pages-$APP_ENV
 ROUTE_SERVICE_APP=route-service-$APP_ENV
 CLAMAV_REST_APP=pages-clamav-rest-$APP_ENV
-
-if [ "$APP_ENV" = "production" ]; then
-    PAGES_DOMAIN=pages.cloud.gov
-else
-    PAGES_DOMAIN=pages-$APP_ENV.cloud.gov
-fi
 
 ROUTE_SERVICE_APP_DOMAIN=route-service.$PAGES_DOMAIN
 
