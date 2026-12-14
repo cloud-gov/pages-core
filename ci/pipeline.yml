@@ -392,6 +392,7 @@ jobs:
         params:
           _: #@ template.replace(data.values.env_cf)
           APP_ENV: ((deploy-env))
+          PAGES_DOMAIN: ((((deploy-env))-pages-domain))
     on_failure:
       in_parallel:
         -  #@ slack_hook("failure", "Configure ClamAV Route Service")

@@ -5,5 +5,6 @@ params:
   CF_API:
   CF_ORG:
   CF_SPACE:
+  PAGES_DOMAIN:
 run:
   path: src/ci/tasks/configure-clamav-route-service.sh
