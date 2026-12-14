@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const router = require('express').Router();
 const config = require('../../config');
 const WebhookController = require('../controllers/webhook');
+const { WebhookSignatureError, logRejection } = require('../utils/webhookRejections');
 
 const signBlob = (key, blob) =>
   `sha1=${crypto.createHmac('sha1', key).update(blob).digest('hex')}`;
@@ -14,19 +15,20 @@ const signWebhookRequest = (payload, headers) => {
   const signedRequestBody = signBlob(webhookSecret, requestBody);
 
   if (!signature) {
-    throw new Error('No X-Hub-Signature found on request');
+    throw new WebhookSignatureError('No X-Hub-Signature found on request');
   } else if (signature !== signedRequestBody) {
-    throw new Error('X-Hub-Signature does not match blob signature');
+    throw new WebhookSignatureError('X-Hub-Signature does not match blob signature');
   }
 };
 
 function verifySignature(req, res, next) {
-  const { body: payload, headers } = req;
-
   try {
-    signWebhookRequest(payload, headers);
+    signWebhookRequest(req.body, req.headers);
   } catch (err) {
-    res.badRequest();
+    if (err instanceof WebhookSignatureError) {
+      logRejection();
+      return res.badRequest();
+    }
     return next(err);
   }
   next();
