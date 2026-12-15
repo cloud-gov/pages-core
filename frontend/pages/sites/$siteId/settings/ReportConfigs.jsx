@@ -191,7 +191,7 @@ function ReportConfigs({ siteId: id }) {
       </tr>
     );
   }
-  function helperText() {
+  function helperText(sbtId) {
     return (
       <>
         <p>
@@ -204,23 +204,29 @@ function ReportConfigs({ siteId: id }) {
             your total issue count.
           </b>
         </p>
-        <p>
-          You can specify additional results to be suppressed for this site by adding the
-          related rules and any matching criteria to the exclusion list below.
-          <ul>
-            <li>
-              <b>Specify comma-separated match criteria</b> to make sure you’re only
-              suppressing results where the evidence contains that criteria you want to
-              exclude.
-            </li>
-            <li>
-              <b>Leave the criteria field empty</b> to suppress all results for that rule.
-            </li>
-          </ul>
-        </p>
-        <p>
-          Remember to <b>be as specific as possible</b> when defining your match criteria.
-        </p>
+        {sbtId !== 'broken-links' && (
+          <>
+            <p>
+              You can specify additional results to be suppressed for this site by adding
+              the related rules and any matching criteria to the exclusion list below.
+              <ul>
+                <li>
+                  <b>Specify comma-separated match criteria</b> to make sure you’re only
+                  suppressing results where the evidence contains that criteria you want
+                  to exclude.
+                </li>
+                <li>
+                  <b>Leave the criteria field empty</b> to suppress all results for that
+                  rule.
+                </li>
+              </ul>
+            </p>
+            <p>
+              Remember to <b>be as specific as possible</b> when defining your match
+              criteria.
+            </p>
+          </>
+        )}
       </>
     );
   }
@@ -229,44 +235,51 @@ function ReportConfigs({ siteId: id }) {
     return sbts.map((sbt, i) => (
       <ExpandableArea bordered title={sbt.name} key={sbt.sbtId}>
         <div className="well">
-          {helperText()}
-          <table
-            className={`
-              usa-table
-              usa-table--borderless
-              usa-table--stacked
-              scan-config-table"
-            `}
-          >
-            <thead>
-              <tr>
-                <th scope="col">Rule to suppress</th>
-                <th scope="col">Match criteria (leave empty for all)</th>
-                <th scope="col">Remove</th>
-              </tr>
-            </thead>
-            <tbody>
-              {defaultScanRules.filter((rule) => rule.type === sbt.id).map(ruleRender)}
-              {customerRules.filter((rule) => rule.type === sbt.id).map(ruleRender)}
-            </tbody>
-          </table>
-          <button
-            className="usa-button usa-button--outline"
-            type="button"
-            onClick={() => addNewRule(i)}
-          >
-            Add custom rule
-          </button>
-          <button
-            className="usa-button"
-            type="button"
-            onClick={() => handleUpdate(sbt)}
-            disabled={rulesSynced}
-          >
-            Save all rules
-          </button>
-          {!rulesSynced && (
-            <span className="save-reminder">Make sure to save these changes.</span>
+          {helperText(sbt.id)}
+
+          {sbt.id !== 'broken-links' && (
+            <>
+              <table
+                className={`
+                usa-table
+                usa-table--borderless
+                usa-table--stacked
+                scan-config-table"
+              `}
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Rule to suppress</th>
+                    <th scope="col">Match criteria (leave empty for all)</th>
+                    <th scope="col">Remove</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {defaultScanRules
+                    .filter((rule) => rule.type === sbt.id)
+                    .map(ruleRender)}
+                  {customerRules.filter((rule) => rule.type === sbt.id).map(ruleRender)}
+                </tbody>
+              </table>
+              <button
+                className="usa-button usa-button--outline"
+                type="button"
+                onClick={() => addNewRule(i)}
+              >
+                Add custom rule
+              </button>
+              <button
+                className="usa-button"
+                type="button"
+                onClick={() => handleUpdate(sbt)}
+                disabled={rulesSynced}
+              >
+                Save all rules
+              </button>
+              {!rulesSynced && (
+                <span className="save-reminder">Make sure to save these changes.</span>
+              )}
+            </>
           )}
           <p className="post-scan-config-table-info">
             For more information on reports and rulesets, check out the{' '}
