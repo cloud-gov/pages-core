@@ -1,3 +1,30 @@
+## 0.28.1 (2026-12-15)
+
+### Fixed
+
+- formatting
+- add pages domain as parameter
+- Reduce GitHub webhook signature error noise
+- fix lint
+- type error in org id
+- Avoid deprecated Octokit error.code access
+- lint fix
+- reject webhook operations when no GitHub admin token is available
+- Stop webhook validation middleware immediately after a validation failure by returning next(err)
+- Logs outputting session code
+
+### Maintenance
+
+- remove unused rules UI
+- implement broken link task
+- revise runner json
+- fix formatting
+- migrate dev to cf stage
+- add delete button for org page
+- move dev to cf staging
+- add link tag to org id in site metadata
+- Create standard lint, format, type check config and tasks for all nodejs projects 2977
+
 ## 0.28.0 (2026-11-04)
 
 ### Added
