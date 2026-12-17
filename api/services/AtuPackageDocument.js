@@ -1,16 +1,7 @@
-const path = require('path');
 const nunjucks = require('nunjucks');
 const { OrganizationRole, SiteAtuPackage } = require('../models');
 const { getMissingFields } = require('../utils/atuPackageSchema');
 const { getMissingSections } = require('../utils/atuPackageMissingSections');
-
-const CONTENT_TEMPLATE = 'atu-package/content.njk';
-const DOCUMENT_TEMPLATE = 'atu-package/document.njk';
-
-const environment = new nunjucks.Environment(
-  new nunjucks.FileSystemLoader(path.join(__dirname, '../../views')),
-  { autoescape: true },
-);
 
 function serializeMember(organizationRole) {
   const { Role, User } = organizationRole;
@@ -51,17 +42,10 @@ async function buildContext(site) {
 async function renderContent(site) {
   const context = await buildContext(site);
 
-  return environment.render(CONTENT_TEMPLATE, context);
-}
-
-async function renderDocument(site, pageContext = {}) {
-  const context = await buildContext(site);
-
-  return environment.render(DOCUMENT_TEMPLATE, { ...pageContext, ...context });
+  return nunjucks.render('atu-package/content.njk', context);
 }
 
 module.exports = {
   buildContext,
   renderContent,
-  renderDocument,
 };

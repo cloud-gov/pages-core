@@ -13,10 +13,6 @@ import AtuPackage from './atu-package';
 import AtuPackagePreview from './atu-package/preview';
 import AtuPackageOverview from './atu-package/overview';
 
-export const SIDEBAR_GROUPS = {
-  'ATU Package': { icon: 'IconSecurity', path: 'atu-package' },
-};
-
 export default [
   {
     Component: DomainList,
@@ -95,15 +91,13 @@ export default [
     title: 'ATU Form',
     sidebarTitle: 'Form',
     path: 'atu-package/form',
-    showInSidebar: true,
-    sidebarGroup: 'ATU Package',
+    showInAtuSidebar: true,
   },
   {
     Component: AtuPackagePreview,
     title: 'ATU Package Preview',
     sidebarTitle: 'Preview',
     path: 'atu-package/preview',
-    showInSidebar: true,
-    sidebarGroup: 'ATU Package',
+    showInAtuSidebar: true,
   },
 ];

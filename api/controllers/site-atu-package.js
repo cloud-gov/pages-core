@@ -1,21 +1,14 @@
 const { defaultContext, wrapHandlers } = require('../utils');
-const { serialize, serializeEmpty } = require('../serializers/site-atu-package');
+const { serialize } = require('../serializers/site-atu-package');
 const EventCreator = require('../services/EventCreator');
 const AtuPackageDocument = require('../services/AtuPackageDocument');
-const { isSiteUser } = require('../authorizers/utils');
-const { validateAtuPackageData } = require('../utils/atuPackageSchema');
-const { CustomError } = require('../utils/validators');
+const siteAuthorizer = require('../authorizers/site');
+const { ValidationError } = require('../utils/validators');
 const { SiteAtuPackage, Event } = require('../models');
 
 function validate({ data } = {}) {
   if (data === undefined) {
-    throw new CustomError('ATU package data is required.');
-  }
-
-  const errors = validateAtuPackageData(data);
-
-  if (errors.length > 0) {
-    throw new CustomError(`ATU package data is not valid: ${errors.join('; ')}`);
+    throw new ValidationError('Data is required.');
   }
 
   return { data };
@@ -24,22 +17,23 @@ function validate({ data } = {}) {
 module.exports = wrapHandlers({
   async find(req, res) {
     const { params, user } = req;
-    const site = await isSiteUser(user.id, params.site_id);
+    const site = await siteAuthorizer.findOne(user, { id: params.site_id });
 
-    const atuPackage = await SiteAtuPackage.findOne({
-      where: {
-        siteId: site.id,
-      },
-    });
+    const atuPackage =
+      (await SiteAtuPackage.findOne({
+        where: {
+          siteId: site.id,
+        },
+      })) || SiteAtuPackage.build({ siteId: site.id });
 
-    const json = atuPackage ? serialize(atuPackage) : serializeEmpty(site.id);
+    const json = serialize(atuPackage);
 
     return res.ok(json);
   },
 
   async update(req, res) {
     const { body, params, user } = req;
-    const site = await isSiteUser(user.id, params.site_id);
+    const site = await siteAuthorizer.update(user, { id: params.site_id });
 
     const { data } = validate(body);
 
@@ -47,7 +41,6 @@ module.exports = wrapHandlers({
       {
         siteId: site.id,
         data,
-        updatedById: user.id,
       },
       {
         conflictFields: ['siteId'],
@@ -68,15 +61,18 @@ module.exports = wrapHandlers({
 
   async document(req, res) {
     const { params, user } = req;
-    const site = await isSiteUser(user.id, params.site_id);
-    const html = await AtuPackageDocument.renderDocument(site, defaultContext(req, res));
+    const site = await siteAuthorizer.findOne(user, { id: params.site_id });
+    const context = await AtuPackageDocument.buildContext(site);
 
-    return res.type('html').send(html);
+    return res.render('atu-package/document.njk', {
+      ...defaultContext(req, res),
+      ...context,
+    });
   },
 
   async preview(req, res) {
     const { params, user } = req;
-    const site = await isSiteUser(user.id, params.site_id);
+    const site = await siteAuthorizer.findOne(user, { id: params.site_id });
     const html = await AtuPackageDocument.renderContent(site);
 
     return res.ok({ html });

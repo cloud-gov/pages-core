@@ -27,11 +27,11 @@
   <div class="atu-box {% if value !== true %}atu-box--incomplete{% endif %}">
     <p>{{ description }}</p>
     {% if value === true %}
-      <p class="atu-answer"><strong>Yes</strong></p>
+      <p><strong>Yes</strong></p>
     {% elif value === false %}
-      <p class="atu-answer"><strong>No</strong></p>
+      <p><strong>No</strong></p>
     {% else %}
-      <p class="atu-answer"><span class="atu-missing">Unanswered</span></p>
+      <p><span class="atu-missing">Unanswered</span></p>
     {% endif %}
   </div>
 {% endmacro -%}

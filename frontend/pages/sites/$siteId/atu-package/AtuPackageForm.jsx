@@ -300,18 +300,33 @@ function AtuPackageForm({ savedData, missingFields, missingSections, onSave, isS
   const setContact = (key, contact) =>
     setValues({ ...values, contacts: { ...values.contacts, [key]: contact } });
 
-  const contactProps = (key) => ({
-    idPrefix: `contacts-${key}`,
-    path: `contacts.${key}`,
+  const setThirdParties = (thirdParties) =>
+    setValues({ ...values, contacts: { ...values.contacts, thirdParties } });
+
+  const sharedContactProps = {
     isFlagged,
     errorFor,
     onFieldTouch: markTouched,
+  };
+
+  const contactProps = (key) => ({
+    ...sharedContactProps,
+    idPrefix: `contacts-${key}`,
+    path: `contacts.${key}`,
     contact: values.contacts[key],
     onChange: (contact) => setContact(key, contact),
   });
 
-  const setThirdParties = (thirdParties) =>
-    setValues({ ...values, contacts: { ...values.contacts, thirdParties } });
+  const thirdPartyProps = (index) => ({
+    ...sharedContactProps,
+    idPrefix: `contacts-thirdParties-${index}`,
+    path: `contacts.thirdParties.${index}`,
+    contact: values.contacts.thirdParties[index],
+    onChange: (contact) =>
+      setThirdParties(
+        values.contacts.thirdParties.map((rep, i) => (i === index ? contact : rep)),
+      ),
+  });
 
   const setWebsite = (key, value) =>
     setValues({ ...values, website: { ...values.website, [key]: value } });
@@ -427,25 +442,15 @@ function AtuPackageForm({ savedData, missingFields, missingSections, onSave, isS
       <p className="font-body-sm line-height-sans-4 measure-6">
         Optional. Add one for each contractor or company that manages this site.
       </p>
-      {thirdParties.map((representative, index) => (
+      {thirdParties.map((_, index) => (
         <div className={`${PANEL_CLASS} margin-bottom-2`} key={index}>
           <fieldset className="usa-fieldset">
             <legend className="usa-legend font-sans-lg text-bold maxw-none">
               Third-party representative #{index + 1}
             </legend>
             <ContactFields
-              idPrefix={`contacts-thirdParties-${index}`}
-              path={`contacts.thirdParties.${index}`}
-              isFlagged={isFlagged}
-              errorFor={errorFor}
-              onFieldTouch={markTouched}
-              contact={representative}
+              {...thirdPartyProps(index)}
               organizationLabel="Agency, program office, or company name"
-              onChange={(contact) =>
-                setThirdParties(
-                  thirdParties.map((rep, i) => (i === index ? contact : rep)),
-                )
-              }
             />
             <button
               type="button"
@@ -534,7 +539,7 @@ function AtuPackageForm({ savedData, missingFields, missingSections, onSave, isS
           className="usa-button usa-button--primary"
           disabled={isSaving}
         >
-          {isSaving ? 'Saving…' : 'Save'}
+          Save
         </button>
       </div>
       <Dialog

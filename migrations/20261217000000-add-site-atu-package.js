@@ -23,23 +23,6 @@ const SCHEMA = {
     type: 'jsonb',
     defaultValue: '{}',
   },
-  schemaVersion: {
-    type: 'int',
-    notNull: true,
-    defaultValue: 1,
-  },
-  updatedById: {
-    type: 'int',
-    allowNull: true,
-    foreignKey: {
-      name: `${TABLE_NAME}_updated_by_id_fk`,
-      table: 'user',
-      rules: {
-        onUpdate: 'RESTRICT',
-      },
-      mapping: 'id',
-    },
-  },
   createdAt: {
     type: 'timestamp',
     notNull: true,

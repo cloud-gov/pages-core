@@ -1,12 +1,8 @@
 const { isAtuPackageData } = require('../utils/validators');
 
-const associate = ({ Site, SiteAtuPackage, User }) => {
+const associate = ({ Site, SiteAtuPackage }) => {
   SiteAtuPackage.belongsTo(Site, {
     foreignKey: 'siteId',
-  });
-  SiteAtuPackage.belongsTo(User, {
-    as: 'updatedBy',
-    foreignKey: 'updatedById',
   });
 };
 
@@ -25,15 +21,6 @@ module.exports = (sequelize, DataTypes) => {
         validate: {
           isAtuPackageData,
         },
-      },
-      schemaVersion: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 1,
-      },
-      updatedById: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
       },
     },
     {

@@ -12,11 +12,7 @@
     <script nonce="{{ nonce }}">
       if (new URLSearchParams(window.location.search).has('print')) {
         window.addEventListener('load', function () {
-          document.fonts.ready.then(function () {
-            requestAnimationFrame(function () {
-              setTimeout(function () { window.print(); }, 0);
-            });
-          });
+          window.print();
         });
       }
     </script>
