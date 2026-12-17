@@ -39,6 +39,9 @@ describe('siteRoutes', () => {
         'storage',
         'published',
         'published/:name',
+        'atu-package',
+        'atu-package/form',
+        'atu-package/preview',
       ];
 
       paths.map((p) => {

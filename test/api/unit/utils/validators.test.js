@@ -80,4 +80,11 @@ describe('validators', () => {
       );
     });
   });
+
+  describe('.isAtuPackageData', () => {
+    it('allows valid data', () => {
+      expect(validators.isAtuPackageData({ website: { name: 'Example' } })).to.be
+        .undefined;
+    });
+  });
 });

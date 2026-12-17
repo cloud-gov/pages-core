@@ -249,6 +249,25 @@ export default {
     });
   },
 
+  fetchSiteAtuPackage(siteId) {
+    return request(`site/${siteId}/atu-package`, {}, { handleHttpError: false });
+  },
+
+  fetchSiteAtuPackagePreview(siteId) {
+    return request(`site/${siteId}/atu-package/preview`, {}, { handleHttpError: false });
+  },
+
+  saveSiteAtuPackage(siteId, data) {
+    return request(
+      `site/${siteId}/atu-package`,
+      {
+        method: 'PUT',
+        data: { data },
+      },
+      { handleHttpError: false },
+    );
+  },
+
   fetchUserEnvironmentVariables(siteId) {
     return request(`site/${siteId}/user-environment-variable`);
   },

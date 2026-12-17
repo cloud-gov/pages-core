@@ -11,7 +11,15 @@ import siteRoutes from './siteRoutes';
 import SideNav from './SideNav';
 import PagesHeader from './PagesHeader';
 
-export const SITE_NAVIGATION_CONFIG = siteRoutes.filter((route) => route.showInSidebar);
+export const SITE_NAVIGATION_CONFIG = [
+  ...siteRoutes.filter((route) => route.showInSidebar),
+  {
+    title: 'ATU Package',
+    icon: 'IconSecurity',
+    path: 'atu-package',
+    items: siteRoutes.filter((route) => route.showInAtuSidebar),
+  },
+];
 
 function getPageTitle(location, buildId = null) {
   const matchingRoute = siteRoutes.find((route) =>
