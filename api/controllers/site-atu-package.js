@@ -6,6 +6,7 @@ const siteAuthorizer = require('../authorizers/site');
 const { ValidationError } = require('../utils/validators');
 const { SiteAtuPackage, Event } = require('../models');
 
+// @ts-expect-error
 function validate({ data } = {}) {
   if (data === undefined) {
     throw new ValidationError('Data is required.');
