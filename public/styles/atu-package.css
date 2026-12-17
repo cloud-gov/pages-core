@@ -1,0 +1,86 @@
+body.atu-document {
+  font-size: 16px;
+  background-color: #fff;
+  color: #1b1b1b;
+}
+
+#atu-package {
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+#atu-package > * {
+  max-width: 80ex;
+}
+
+#atu-package .atu-box {
+  background-color: #f0f0f0;
+  margin: 1rem 0;
+  padding: 0.5rem 1.5rem;
+}
+
+#atu-package .atu-box--incomplete {
+  background-color: #f8dfe2;
+}
+
+#atu-package .atu-missing {
+  color: #b50909;
+  font-style: italic;
+  font-weight: bold;
+}
+
+#atu-package .atu-missing-summary__action {
+  margin-bottom: 1rem;
+}
+
+#atu-package .atu-missing-summary__fields {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.5rem;
+}
+
+#atu-package .atu-missing-summary__fields li {
+  margin: 0;
+}
+
+#atu-package .atu-signature__line {
+  border-bottom: 1px solid #1b1b1b;
+  padding-top: 1.5rem;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  #atu-package .no-print {
+    display: none !important;
+  }
+
+  #atu-package {
+    padding: 0.75in;
+    box-decoration-break: clone;
+  }
+
+  #atu-package .atu-box,
+  #atu-package .atu-box--incomplete {
+    background-color: transparent;
+    break-inside: avoid;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  #atu-package h2,
+  #atu-package h3,
+  #atu-package h4 {
+    break-after: avoid;
+  }
+
+  #atu-package table {
+    break-inside: avoid;
+  }
+
+  #atu-package a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

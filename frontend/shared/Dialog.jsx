@@ -108,67 +108,73 @@ const Dialog = ({
               closeHandler();
             }
           }}
-        ></div>
-        <div className="usa-modal">
-          <div className="usa-modal__content">
-            <div className="usa-modal__main">
-              <h2 className="usa-modal__heading" id="modal-heading">
-                {header}
-              </h2>
-              {message && (
-                <div className="usa-prose">
-                  <p id="modal-description">{message}</p>
+        >
+          <div className="usa-modal">
+            <div className="usa-modal__content">
+              <div className="usa-modal__main">
+                <h2 className="usa-modal__heading" id="modal-heading">
+                  {header}
+                </h2>
+                {message && (
+                  <div className="usa-prose">
+                    <p id="modal-description">{message}</p>
+                  </div>
+                )}
+                {children}
+                <div className="usa-modal__footer">
+                  <ul className="usa-button-group">
+                    {primaryButton && (
+                      <li className="usa-button-group__item">
+                        <button
+                          // @ts-expect-error
+                          tabIndex="0"
+                          type="button"
+                          className="usa-button"
+                          data-close-modal
+                          onClick={primaryHandler}
+                        >
+                          {primaryButton}
+                        </button>
+                      </li>
+                    )}
+                    {secondaryButton && secondaryHandler && (
+                      <li className="usa-button-group__item">
+                        <button
+                          // @ts-expect-error
+                          tabIndex="0"
+                          type="button"
+                          className="usa-button usa-button--outline padding-105"
+                          data-close-modal
+                          onClick={secondaryHandler}
+                        >
+                          {secondaryButton}
+                        </button>
+                      </li>
+                    )}
+                  </ul>
                 </div>
-              )}
-              {children}
-              <div className="usa-modal__footer">
-                <ul className="usa-button-group">
-                  {primaryButton && (
-                    <li className="usa-button-group__item">
-                      <button
-                        // @ts-expect-error
-                        tabIndex="0"
-                        type="button"
-                        className="usa-button"
-                        data-close-modal
-                        onClick={primaryHandler}
-                      >
-                        {primaryButton}
-                      </button>
-                    </li>
-                  )}
-                  {secondaryButton && secondaryHandler && (
-                    <li className="usa-button-group__item">
-                      <button
-                        // @ts-expect-error
-                        tabIndex="0"
-                        type="button"
-                        className="usa-button usa-button--outline padding-105"
-                        data-close-modal
-                        onClick={secondaryHandler}
-                      >
-                        {secondaryButton}
-                      </button>
-                    </li>
-                  )}
-                </ul>
               </div>
+              {dismissable && closeHandler && (
+                <button
+                  // @ts-expect-error
+                  tabIndex="0"
+                  type="button"
+                  className="usa-button--unstyled usa-modal__close"
+                  aria-label="Close this window"
+                  data-close-modal
+                  onClick={closeHandler}
+                >
+                  <svg
+                    className="usa-icon"
+                    aria-hidden="true"
+                    focusable="false"
+                    role="img"
+                  >
+                    <use href="/img/sprite.svg#close"></use>
+                  </svg>
+                </button>
+              )}
             </div>
-            {dismissable && closeHandler && (
-              <button
-                // @ts-expect-error
-                tabIndex="0"
-                type="button"
-                className="usa-button--unstyled usa-modal__close"
-                aria-label="Close this window"
-                data-close-modal
-                onClick={closeHandler}
-              >
-                <svg className="usa-icon" aria-hidden="true" focusable="false" role="img">
-                  <use href="/img/sprite.svg#close"></use>
-                </svg>
-              </button>
-            )}
           </div>
         </div>
       </div>

@@ -1,0 +1,404 @@
+{% macro field(label, value, path, isMissing) %}
+  <p>
+    <strong>{{ label }}:</strong>
+    {% if value %}
+      {{ value }}
+    {% elif isMissing(path) %}
+      <span class="atu-missing">Not provided</span>
+    {% endif %}
+  </p>
+{% endmacro -%}
+
+{% macro contact(title, data, path, isMissing, organizationLabel) %}
+  <h3>{{ title }}</h3>
+  <div class="atu-box {% if isMissing(path) %}atu-box--incomplete{% endif %}">
+    {{ field('Full Name', data.fullName, path + '.fullName', isMissing) }}
+    {{ field('Title', data.title, path + '.title', isMissing) }}
+    {{ field('Email', data.email, path + '.email', isMissing) }}
+    {{ field('Phone Number', data.phone, path + '.phone', isMissing) }}
+    {% if organizationLabel %}
+      {{ field(organizationLabel, data.organization, path + '.organization', isMissing) }}
+    {% endif %}
+  </div>
+{% endmacro -%}
+
+{% macro review(title, description, value) %}
+  <h3>{{ title }}</h3>
+  <div class="atu-box {% if value !== true %}atu-box--incomplete{% endif %}">
+    <p>{{ description }}</p>
+    {% if value === true %}
+      <p class="atu-answer"><strong>Yes</strong></p>
+    {% elif value === false %}
+      <p class="atu-answer"><strong>No</strong></p>
+    {% else %}
+      <p class="atu-answer"><span class="atu-missing">Unanswered</span></p>
+    {% endif %}
+  </div>
+{% endmacro -%}
+
+{% macro signature(title, fullName) %}
+  <h3>{{ title }}</h3>
+  <div class="atu-box atu-signature">
+    <p class="atu-signature__line"><strong>Full Name:</strong> {{ fullName }}</p>
+    <p class="atu-signature__line"><strong>Signature:</strong></p>
+    <p class="atu-signature__line"><strong>Date:</strong></p>
+  </div>
+{% endmacro -%}
+
+{% set contacts = data.contacts or {} -%}
+{% set website = data.website or {} -%}
+{% set reviews = data.reviews or {} -%}
+{% set thirdParties = contacts.thirdParties or [] -%}
+
+<article id="atu-package" class="grid-container usa-prose">
+  {% if missingSections.length > 0 %}
+    <div class="usa-alert usa-alert--error usa-alert--slim no-print">
+      <div class="usa-alert__body">
+        <p class="usa-alert__text">
+          <strong>The following fields required for a complete package are missing:</strong>
+        </p>
+        <p class="usa-alert__text atu-missing-summary__action">
+          <a href="{{ editUrl }}">Edit ATU form to fill in missing fields</a>
+        </p>
+        {% for section in missingSections %}
+          <div class="usa-alert__text">
+            <p class="margin-0">
+              <strong>{{ section.title }}</strong>: {{ section.missing | join(', ') }}
+            </p>
+            <ul class="usa-list--unstyled atu-missing-summary__fields">
+              {% for item in section.fields %}
+                <li>{{ item.label }}: {{ item.value }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <h1>Authority to Use (ATU) Package</h1>
+  <div class="atu-box">
+    {% set siteName = website.name | default('', true) | trim %}
+    {% set siteDescription = website.description | default('', true) | trim %}
+    <p>
+      This ATU package is related to
+      <strong>{% if siteName %}{{ siteName }}{% else %}&lt;Site name&gt;{% endif %}</strong>.
+      {% if siteDescription %}{{ siteDescription }}{% else %}&lt;Site description&gt;{% endif %}
+    </p>
+  </div>
+
+  <h2>Purpose</h2>
+  <p>
+    The ATU Process described in the document is intended for static websites hosted on
+    Cloud.gov Pages, a FedRAMP-approved Software as a Service (SaaS) hosting application.
+  </p>
+
+  <h2>Hosting and Platform Overview</h2>
+  <h3>Leveraged Authorizations</h3>
+  <table class="usa-table">
+    <thead>
+      <tr>
+        <th scope="col">Leveraged Information System Name</th>
+        <th scope="col">Leveraged Service Provider Owner</th>
+        <th scope="col">Date ATO Granted</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cloud.gov PaaS FedRAMP Authorized</td>
+        <td>GSA</td>
+        <td>2017-01-18</td>
+      </tr>
+      <tr>
+        <td>Cloud.gov Pages SaaS FedRAMP Authorized</td>
+        <td>GSA</td>
+        <td>2018-03-05</td>
+      </tr>
+    </tbody>
+  </table>
+  <h4>Hosting Type</h4>
+  <p>Software-as-a-Service (SaaS) Authorized by FedRAMP for government use only.</p>
+  <h4>Functionality</h4>
+  <p>
+    Pages is a FedRAMP-approved application designed to host static, public-facing websites
+    that do not require user authentication. It offers a secure platform for managing,
+    editing, and publishing website content.
+  </p>
+
+  <h2>Site Point of Contacts (POCs)</h2>
+  {{ contact('Agency Website Owner', contacts.owner or {}, 'contacts.owner', isMissing) }}
+  {{ contact('Agency Website Manager', contacts.manager or {}, 'contacts.manager', isMissing) }}
+  {{ contact(
+    'Agency Information Security Office Representative',
+    contacts.security or {},
+    'contacts.security',
+    isMissing,
+    'Agency, Program office or Division'
+  ) }}
+  {% if thirdParties.length == 0 %}
+    <p>No third-party representatives are listed.</p>
+  {% endif %}
+  {% for representative in thirdParties %}
+    {{ contact(
+      'Third Party Organization/Company Representative #' + loop.index,
+      representative,
+      'contacts.thirdParties.' + loop.index0,
+      isMissing,
+      'Agency, Program office or Company name'
+    ) }}
+  {% endfor %}
+
+  <h2>Website Information</h2>
+  <div class="atu-box {% if isMissing('website') %}atu-box--incomplete{% endif %}">
+    {{ field('Site Name', website.name, 'website.name', isMissing) }}
+    {{ field('Acronym', website.agencyAcronym, 'website.agencyAcronym', isMissing) }}
+    {{ field('Agency/Site Organization', website.organization, 'website.organization', isMissing) }}
+    {{ field('Site Description', website.description, 'website.description', isMissing) }}
+  </div>
+
+  <h2>Site Categorization and Privacy</h2>
+  <p>
+    All websites hosted on Cloud.gov Pages are designed exclusively for non-Personally
+    Identifiable Information (PII), non-sensitive data, publicly accessible information and do
+    not require a login from the site visitors.
+  </p>
+  <table class="usa-table">
+    <tbody>
+      <tr>
+        <th scope="row">Security Categorization (FIPS 199)</th>
+        <td>Low</td>
+      </tr>
+      <tr>
+        <th scope="row">Privacy</th>
+        <td>No Personally Identifiable Information (PII)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Content Review Checklist</h2>
+  {{ review(
+    'Personally Identifiable Information (PII)',
+    'Content was carefully reviewed to confirm it does not contain PII that could compromise privacy or violate compliance standards.',
+    reviews.pii
+  ) }}
+  {{ review(
+    'Sensitive Government Information',
+    'Content was carefully reviewed to confirm it does not contain any sensitive government information.',
+    reviews.sensitiveInfo
+  ) }}
+  {{ review(
+    'Links and Attachments',
+    'Content was carefully reviewed to verify that all links and attachments are secure, appropriate, and compliant with public web standards.',
+    reviews.linksAttachments
+  ) }}
+  {{ review(
+    'Formatting and Accessibility',
+    'Content was reviewed to confirm accessibility compliance and clarity for all users.',
+    reviews.accessibility
+  ) }}
+
+  <h2>Security Controls Review Summary</h2>
+  <div class="atu-box">
+    <h3>Access Control (AC)</h3>
+    <h4>Administrative Access</h4>
+    <p>
+      Access to the Cloud.gov Pages customer portal is
+      restricted to authorized personnel using at least multi-factor authentication (MFA). All
+      org/space user accounts are managed through the User Account and Authentication (UAA)
+      service provided by Cloud.gov.
+    </p>
+    <h4>Role-Based Access</h4>
+    <p>Permissions are assigned based on roles to limit access and enforce least privilege.</p>
+    <p>Customer managed roles:</p>
+    <ul>
+      <li><strong>User:</strong> Organization member with access to the organization&rsquo;s sites</li>
+      <li><strong>Manager:</strong> Organization member who can add or remove User</li>
+    </ul>
+    <p>Platform managed roles:</p>
+    <ul>
+      <li><strong>Admin:</strong> Pages engineer/Pages Operator (technical oversight)</li>
+    </ul>
+    <h4>Account Creation</h4>
+    <p>
+      The customer is responsible for identifying their authorized users and designating who
+      oversees internal approval processes. They must notify cloud.gov Pages when user or
+      account details change to ensure accurate and up-to-date access management.
+      Additionally, the customer is expected to incorporate account management into their
+      personnel onboarding, offboarding, and transfer procedures. It is important to note that
+      cloud.gov does not support or assume responsibility for account sharing.
+    </p>
+    <h4>Account Management</h4>
+    <p>
+      Cloud.gov regularly monitors usage of all Pages org and space accounts and conducts
+      periodic reviews to ensure proper oversight. Inactive or terminated user accounts are
+      promptly disabled or removed in line with agency policy. The cloud.gov Pages service
+      supports only the predefined User and Manager roles; customers cannot configure custom
+      access policies.
+    </p>
+    <p>Artifacts:</p>
+    <ul>
+      <li>Completed Organization Member Access Management table</li>
+      <li>User Access Reviews</li>
+      <li>Authentication Mechanism</li>
+    </ul>
+    <h4>Organization Members</h4>
+    <table class="usa-table">
+      <thead>
+        <tr>
+          <th scope="col">Email</th>
+          <th scope="col">Organization Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in members %}
+          <tr>
+            <td>{{ member.email }}</td>
+            <td>{{ member.role }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="atu-box">
+    <h3>Audit and Accountability (AU)</h3>
+    <h4>Action Logging</h4>
+    <p>
+      All administrative actions, including content publishing and user management, are logged
+      automatically by the platform.
+    </p>
+    <h4>Attribution</h4>
+    <p>
+      Logs capture user identifiers, timestamps, and actions performed, enabling traceability
+      and accountability.
+    </p>
+    <h4>Retention and Review</h4>
+    <p>
+      Logs are retained for a minimum of one year and reviewed periodically by Cloud.gov and
+      Pages admins or compliance personnel.
+    </p>
+    <h4>Audit logs</h4>
+    <p>
+      Audit logs are also captured in the customer portals to identify the individual
+      responsible for actions such as creating, editing, publishing content, uploading or
+      deleting files.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>Privacy Awareness Training (AT)</h3>
+    <p>
+      Inherited from agencies through the specific Security and Privacy Awareness trainings.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>Identification and Authentication (IA)</h3>
+    <p>
+      Access to Cloud.gov Pages begins with an invitation. Organization managers invite users
+      to join the site organization. The hosting
+      application is PIV-enabled through Cloud.gov, which enforces MFA and allows customer
+      agencies to authenticate using their PIV via their enterprise identity systems.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>Security Assessment and Authorization (CA)</h3>
+    <p>
+      Site owners and managers complete the ATU process and propose the final document to
+      their agency&rsquo;s security and compliance official for approval.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>Configuration Management (CM)</h3>
+    <h4>Change Control Process</h4>
+    <p>
+      Restrict to content only. All content changes must follow an internal review and approval
+      workflow before being published to the live site. Refer to the
+      <strong>Site Content Review Before Publication</strong> for Cloud.gov Pages guidance.
+    </p>
+    <h4>Version Control</h4>
+    <p>
+      The site&rsquo;s source code repository maintains a version history to allow rollback to
+      previous content states if necessary. Customers can configure templates for view or layout
+      purposes which will be captured in the repository.
+    </p>
+    <h4>Documentation and Reviews</h4>
+    <p>
+      Cloud.gov Pages configuration settings are documented and reviewed by the Cloud.gov Pages
+      team at least annually or when major updates occur.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>System and Communications Protection (SC)</h3>
+    <h4>Secure Access</h4>
+    <p>
+      All web traffic is served over HTTPS, ensuring encryption of data in transit. All site
+      files are encrypted in AWS S3 buckets.
+    </p>
+    <h4>Web Application Protections</h4>
+    <p>
+      The hosting platform implements protections against common web-based threats such as
+      cross-site scripting (XSS), cross-site request forgery (CSRF), and code injection.
+    </p>
+    <h4>File Uploads</h4>
+    <p>
+      Any uploaded files (e.g., PDFs, images) are scanned for malware before publication to the
+      site.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>System Integrity and Maintenance (SI)</h3>
+    <h4>Platform Updates</h4>
+    <p>
+      Cloud.gov Pages, the provider is responsible for routine patching and vulnerability
+      remediation, security advisories or planned maintenance.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>Contingency Planning (CP)</h3>
+    <h4>Data Backup</h4>
+    <p>
+      The cloud.gov platform automatically retains daily backups of website code and content
+      for 14 days, helping ensure recovery from unexpected issues.
+    </p>
+    <h4>Restoration Plan</h4>
+    <p>
+      A documented process is in place to restore websites in the event of intentional or
+      accidental deletion, data corruption, or other disruptions.
+    </p>
+  </div>
+  <div class="atu-box">
+    <h3>Agency-specific Website Compliance Policies Requirements</h3>
+    <p>
+      <strong>
+        Content was reviewed to ensure the messaging is consistent with approved agency
+        communications and guidelines and is compliant with legal mandates and agency-specific
+        policies.
+      </strong>
+    </p>
+    <p>
+      This ATU serves as the security and compliance document for the website. Cloud.gov Pages
+      maintains an overarching System Security Plan (SSP) that is updated annually or as
+      significant changes occur.
+    </p>
+  </div>
+
+  <h2>Required Signatures</h2>
+  <p>
+    This Site Authority to Use (ATU) is valid until one of the following conditions occurs
+    which will require a new site ATU review.
+  </p>
+  <ul>
+    <li>The data types (sensitivity) or information presented on the site change.</li>
+    <li>A significant security incident occurs.</li>
+    <li>
+      There are deviations from the ATU maintenance requirements, specifically regarding
+      content review and its alignment with the ATU process.
+    </li>
+  </ul>
+  {{ signature('Agency Website Owner', (contacts.owner or {}).fullName) }}
+  {{ signature('Agency Website Manager', (contacts.manager or {}).fullName) }}
+  <p>
+    The Agency&rsquo;s Information Security Office Representative signature certifies that the
+    information contained in this document has been reviewed and that the site is
+    appropriately configured to what is required for its operation.
+  </p>
+  {{ signature('Information Security Office Representative', (contacts.security or {}).fullName) }}
+</article>

@@ -1,5 +1,6 @@
 const yaml = require('js-yaml');
 const validator = require('validator');
+const { validateAtuPackageData } = require('./atuPackageSchema');
 
 // eslint-disable-next-line sonarjs/slow-regex
 const branchRegex = /^[\w.]+(?:[/-]*[\w.])*$/;
@@ -135,6 +136,13 @@ const isDelimitedFQDN = (str) => {
   }
 };
 
+const isAtuPackageData = (data) => {
+  const errors = validateAtuPackageData(data);
+  if (errors.length > 0) {
+    throw new Error(`must match the ATU package schema: ${errors.join('; ')}`);
+  }
+};
+
 module.exports = {
   branchRegex,
   CustomError,
@@ -149,4 +157,5 @@ module.exports = {
   ValidationError,
   isValidSubdomain,
   isDelimitedFQDN,
+  isAtuPackageData,
 };
