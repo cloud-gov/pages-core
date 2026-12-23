@@ -39,6 +39,7 @@ applications:
       CLOUD_FOUNDRY_OAUTH_TOKEN_URL: ((cf_oauth_token_url))
       DOMAIN: ((domain))
       FEATURE_WORKSHOP_INTEGRATION: ((feature_workshop-integration))
+      FEATURE_SITE_ATU_PACKAGE: ((feature_site-atu-package))
       HOMEPAGE_URL: https://cloud.gov/pages
       LOG_LEVEL: ((log_level))
       NEW_RELIC_APP_NAME: ((new_relic_app_name))

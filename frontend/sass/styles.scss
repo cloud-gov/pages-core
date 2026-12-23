@@ -260,3 +260,15 @@ a > svg {
     }
   }
 }
+
+.atu-form-panel {
+  > :last-child,
+  > :last-child .usa-form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  > fieldset:first-child > .usa-sr-only + .usa-form-group,
+  > fieldset:first-child > .usa-sr-only + .usa-form-group .usa-label {
+    margin-top: 0;
+  }
+}

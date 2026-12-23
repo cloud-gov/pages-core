@@ -9,6 +9,10 @@ import EditCustomDomain from './custom-domains/$domainId/edit';
 import Reports from './reports';
 import FileStorage from './storage';
 import { FileStorageLogs } from './storage/logs';
+import AtuPackage from './atu-package';
+import AtuPackagePreview from './atu-package/preview';
+import AtuPackageOverview from './atu-package/overview';
+
 export default [
   {
     Component: DomainList,
@@ -76,5 +80,24 @@ export default [
     Component: PublishedFilesTable,
     title: 'Site preview',
     path: 'published/:name',
+  },
+  {
+    Component: AtuPackageOverview,
+    title: 'ATU Package',
+    path: 'atu-package',
+  },
+  {
+    Component: AtuPackage,
+    title: 'ATU Form',
+    sidebarTitle: 'Form',
+    path: 'atu-package/form',
+    showInAtuSidebar: true,
+  },
+  {
+    Component: AtuPackagePreview,
+    title: 'ATU Package Preview',
+    sidebarTitle: 'Preview',
+    path: 'atu-package/preview',
+    showInAtuSidebar: true,
   },
 ];

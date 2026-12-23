@@ -4,6 +4,7 @@ env: production
 env_postfix: -production
 feature_file_storage_service: "true"
 feature_workshop-integration: "false"
+feature_site-atu-package: "false"
 instances: 4
 log_level: info
 name: pages-production

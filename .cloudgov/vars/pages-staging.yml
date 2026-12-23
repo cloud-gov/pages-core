@@ -4,6 +4,7 @@ env: staging
 env_postfix: -staging
 feature_file_storage_service: "true"
 feature_workshop-integration: "false"
+feature_site-atu-package: "true"
 instances: 2
 log_level: verbose
 name: pages-staging

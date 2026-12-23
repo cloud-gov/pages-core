@@ -21,6 +21,7 @@ services:
       PROXY_DOMAIN: localhost:1337
       CI: true
       FEATURE_WORKSHOP_INTEGRATION: true
+      FEATURE_SITE_ATU_PACKAGE: true
       PAGES_PUBLISHER_HOST: https://editor.example.gov
       OPS_EMAIL: ops@example.gov
       NODE_OPTIONS: --trace-warnings
