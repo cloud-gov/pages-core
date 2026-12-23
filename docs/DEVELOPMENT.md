@@ -390,6 +390,7 @@ Environment-specific feature flags are supported for both the api and frontend. 
 ### Current available features
 
 - `FEATURE_WORKSHOP_INTEGRATION`: The Wokshop integration flag to gate the UI and API's accessibility in production.
+- `FEATURE_SITE_ATU_PACKAGE`: Gates the site ATU package API while it is in progress. When off, its routes return 404 and the ATU pages show a general "not available" message.
 
 ### Api feature flags
 Api feature flags are evaluated at *runtime* and should be created explicitly in the code before the corresponding environment variable can be used. Example:

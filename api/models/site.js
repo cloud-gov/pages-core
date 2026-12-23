@@ -69,6 +69,7 @@ const associate = ({
   Organization,
   OrganizationRole,
   Site,
+  SiteAtuPackage,
   SiteBranchConfig,
   SiteBuildTask,
   User,
@@ -83,6 +84,9 @@ const associate = ({
     foreignKey: 'siteId',
   });
   Site.hasOne(FileStorageService, {
+    foreignKey: 'siteId',
+  });
+  Site.hasOne(SiteAtuPackage, {
     foreignKey: 'siteId',
   });
   Site.hasMany(SiteBranchConfig, {

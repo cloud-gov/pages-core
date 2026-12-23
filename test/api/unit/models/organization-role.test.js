@@ -43,7 +43,9 @@ describe('Organization Role model', () => {
     });
   });
 
-  beforeEach(clean);
+  beforeEach(function () {
+    return clean();
+  });
 
   after(clean);
 

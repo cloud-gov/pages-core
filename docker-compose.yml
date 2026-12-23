@@ -43,6 +43,7 @@ services:
       APP_HOSTNAME: http://localhost:1337
       DOMAIN: localhost:1337
       FEATURE_WORKSHOP_INTEGRATION: 'true'
+      FEATURE_SITE_ATU_PACKAGE: 'true'
       FEATURE_LOCAL_BUILD_REPORTS: 'active'
       FEATURE_LOCAL_S3_ENDPOINT: 'true'
       NODE_ENV: development
